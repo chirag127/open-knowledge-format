@@ -106,7 +106,10 @@ SKILL_DIRS = sorted(p for p in SKILLS.iterdir() if (p / "SKILL.md").is_file())
 
 
 def test_expected_skills_exist():
-    assert [p.name for p in SKILL_DIRS] == ["okf-consume", "okf-generate"]
+    assert [p.name for p in SKILL_DIRS] == [
+        "audit-knowledge-notes", "distill-session-lessons", "okf-consume",
+        "okf-generate", "promote-proven-lessons", "recall-past-work",
+    ]
 
 
 @pytest.mark.parametrize("skill_dir", SKILL_DIRS, ids=lambda p: p.name)
@@ -114,7 +117,7 @@ def test_skill_frontmatter_follows_agent_skills_limits(skill_dir: Path):
     meta, body = _frontmatter(skill_dir / "SKILL.md")
     assert meta["name"] == skill_dir.name
     assert NAME_RE.match(meta["name"]) and len(meta["name"]) <= 64
-    assert 0 < len(meta["description"]) <= 1024
+    assert 0 < len(meta["description"]) < 300
     assert len(body.splitlines()) < 500
 
 
@@ -125,7 +128,8 @@ def test_skill_frontmatter_has_license_version_and_publisher(skill_dir: Path):
     # Agent Skills metadata maps string keys to string values.
     assert all(isinstance(k, str) and isinstance(v, str) for k, v in meta["metadata"].items())
     assert meta["metadata"]["version"] == VERSION
-    assert meta["metadata"]["publisher"] == "google"
+    expected_publisher = "google" if skill_dir.name in {"okf-consume", "okf-generate"} else "chirag127"
+    assert meta["metadata"]["publisher"] == expected_publisher
 
 
 @pytest.mark.parametrize("skill_dir", SKILL_DIRS, ids=lambda p: p.name)

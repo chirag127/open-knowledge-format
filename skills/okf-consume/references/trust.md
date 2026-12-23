@@ -1,6 +1,6 @@
 # Trust, freshness, conflict, path, and value rules
 
-This file gives the exact rules behind steps 3 to 6 of the `okf-consume` procedure. Section numbers refer to [`SPEC.md`](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) (OKF v0.3).
+This file gives the exact rules behind steps 3 to 6 of the `okf-consume` procedure. Section numbers refer to the bundled [SPEC.md](../../../SPEC.md) (OKF v0.3).
 
 ## Trust tier
 
@@ -81,9 +81,14 @@ Links in a body and path fields in frontmatter use the same rules (section 6).
 1. A value with a URI scheme, such as `https:`, is an absolute URL.
 2. A value that starts with `/` resolves from the bundle root.
 3. Any other value resolves from the directory of the file that contains it.
-4. A value that resolves outside the bundle root is external. Do not read it from the local file system.
+4. A value or symlink that resolves outside the bundle root is external. Do not read it from the local file system. Three-tier ownership does not relax this rule: choose a separately authorized bundle by its own root instead of traversing an external concept link.
 5. Paths are case-sensitive. Decode percent-encoding, such as `%20`, before you look for a file.
 6. A `sources[].resource` that contains spaces is a scope descriptor, such as `all queries in BigQuery project acme`. It is not a path.
+
+An absolute URL is a provenance identifier, not authorization to fetch it.
+This plugin uses local sources only; preserve external citations and report
+unavailable evidence rather than calling a remote catalog, provider, or MCP
+server. Trust tiers never grant permission to execute a linked resource.
 
 In a bundle that declares `okf_version` 0.2 or earlier, or no version, a path field without a leading `/` that does not resolve from its file can resolve from the bundle root (section 6.2). This fallback does not apply to links in the body.
 

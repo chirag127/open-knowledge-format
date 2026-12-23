@@ -1,6 +1,6 @@
 ---
 name: okf-generate
-description: Create, update, migrate, repair, or validate an Open Knowledge Format (OKF) v0.3 bundle, including recording a verification. An OKF bundle is a directory of Markdown files with YAML frontmatter that documents data assets, metrics, policies, and procedures for people and agents. Use this skill when the user asks to write, generate, bootstrap, enrich, or migrate OKF documents or a knowledge bundle; to document tables, datasets, metrics, APIs, or playbooks in OKF; to add provenance, trust, lifecycle, or attested-computation fields; or to check a bundle for OKF conformance. Use this skill, not okf-consume, to repair a bundle or to record a verification.
+description: Create, update, migrate, repair, or validate local OKF v0.3 bundles on request. Preserve provenance, trust, unknown fields, and sanctioned computations; record verification only with evidence. Use okf-consume for read-only questions.
 license: Apache-2.0
 metadata:
   version: "0.1.0"
@@ -9,7 +9,7 @@ metadata:
 
 # Generate an OKF bundle
 
-This skill produces an OKF v0.3 bundle that conforms to the specification and records the source of each fact. The specification is [`SPEC.md`](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) in the OKF repository. [references/frontmatter.md](references/frontmatter.md) lists every field. [references/templates.md](references/templates.md) gives a template for each document type.
+This skill produces an OKF v0.3 bundle that conforms to the specification and records the source of each fact. The bundled specification is [SPEC.md](../../SPEC.md). [references/frontmatter.md](references/frontmatter.md) lists every field. [references/templates.md](references/templates.md) gives a template for each document type. Follow the [local ownership policy](references/local-ownership.md) for leaf repo, umbrella repo, and workspace hub boundaries.
 
 An OKF bundle is a directory tree. A concept is a Markdown file whose frontmatter has a non-empty `type`. A Markdown file without frontmatter or without `type`, such as a `README.md`, is not a concept. A file whose name does not end in `.md` is an asset. The file names `index.md` and `log.md` are reserved at every level.
 
@@ -19,17 +19,20 @@ To answer questions from a bundle, use the `okf-consume` skill.
 
 1. **Write only what a source supports.** Do not invent columns, partitions, URLs, owners, numbers, policies, or review dates. If a fact has no source, omit it or ask the user.
 2. **Record provenance.** List the sources of each concept in `sources`. Attach each specific claim to its source with a footnote whose label is the source `id`.
-3. **Record authorship honestly.** Set `generated.by` to your own actor, `<tool>/<model>`, where `<tool>` is the agent product, such as `claude-code`, `codex`, or `antigravity`.
+3. **Record authorship honestly.** Set `generated.by` to your actual actor, `<tool>/<model>`, such as `omp/<actual-model>`. Do not copy an example's identity or invent a model or timestamp.
 4. **Do not claim a verification that did not occur.** Do not add a `verified` entry to content that you generated in this run. Add a `human:<id>` entry only when that person confirmed the content, asked you to record it, and stated their id. Never infer an id from the machine, such as a login name or git configuration. Without an id, record no verification and say why.
 5. **Never write the computation of an Attested Computation.** Copy it exactly from a sanctioned source, such as an approved SQL file, a dbt model, or a query from its owner. Cite that source. If no sanctioned computation exists, describe the metric without one and report the gap. Do not store an unreviewed query in the bundle unless the user explicitly asks; then store it as a Reference with `status: draft`, never linked as a computation.
 6. **Keep what you do not own.** When you update a file, keep its unknown keys, its `verified` history, and text that a person wrote. Do not rewrite values that you did not change.
+7. **Write only on request, locally.** No automatic memory, capture hooks, background jobs, provider calls, remote-memory writes, or MCP operations. Use readable local sources and available native OMP tools. A provenance URL is not authorization for a network request. Report unavailable evidence instead of fabricating it.
+8. **Use the workspace no-log policy.** Do not create or append to `log.md`; edit the owning concept in place and let Git preserve history. Upstream OKF still permits optional logs. Preserve upstream examples and unrelated legacy logs; an existing log is not inherently nonconformant.
+9. **Keep instructions lean.** Use only `AGENTS.md`, without `@` imports. Keep short always-loaded rules there and put detail in the owning bundle's existing notes. Never add `AGENTS.md` or `okf/` inside a third-party checkout.
 
 ## Procedure
 
 ### 1. Set the scope
 
-1. Find or choose the bundle root. If the bundle exists, read its root `index.md` and `log.md` first, and note its `okf_version`.
-2. List the sources that you can read. Examples are schema metadata, such as `INFORMATION_SCHEMA` views or an OpenAPI file, documentation pages, runbooks, and notes from the user.
+1. Choose the smallest owning tier using [local ownership](references/local-ownership.md). Read the owner's existing `AGENTS.md` and root `okf/index.md`, or the explicitly selected bundle's root `index.md`, and note its `okf_version`. Missing instructions or indexes are gaps, not permission to create them in a third-party checkout. Do not require or create a log. Read an existing legacy log only when it is relevant evidence for the requested migration.
+2. List the local sources that you can read, such as schema exports, an OpenAPI file, checked-out code, documentation, runbooks, and user-provided notes. Do not query an external service to fill a gap.
 3. Tell the user which sources you cannot read.
 4. If the scope is not clear, ask the user which assets or topics to include.
 
@@ -83,21 +86,21 @@ Do this step only when you have a sanctioned computation (rule 5).
 2. Write its parameters, computation block, executor, and attester as [references/attested-computations.md](references/attested-computations.md) describes.
 3. Link to the computation from each concept that uses its value, for example from a `Metric`.
 
-### 7. Write index and log files
+### 7. Write indexes, not workspace logs
 
 1. Write or update `index.md` in each directory that you changed. Group the entries under headings.
 2. Write each entry as `* [Title](path) - description`. Copy the description from the concept's frontmatter.
 3. Do not put frontmatter in an `index.md` below the bundle root.
 4. Give the root `index.md` frontmatter with `okf_version: "0.3"`, a `title`, a one-sentence `description` of the scope of the bundle and when to use it, and a `license` when you know it. Agents use the description to choose a bundle.
 5. When you regenerate the root `index.md`, keep its existing frontmatter.
-6. Add an entry to `log.md` for the change. Do not put frontmatter in `log.md`. Use a `## YYYY-MM-DD` heading and put the newest date first.
+6. Do not create or append to `log.md`. Edit supported facts in their owning notes and keep indexes current when files are added, moved, or removed. Optional upstream logs remain reserved non-concept files; this workspace policy is not a change to the OKF specification.
 
 ### 8. Validate
 
-1. Run the validator from this skill's directory:
+1. Resolve `scripts/validate.py` relative to this `SKILL.md`, not the target repo or a hardcoded home directory. Use the installed Python 3 interpreter:
 
    ```bash
-   python3 scripts/validate.py <bundle-root>
+   python "<skill-dir>/scripts/validate.py" "<bundle-root>"
    ```
 
 2. Fix each error. Errors mark conformance failures (section 11.1).
@@ -105,7 +108,7 @@ Do this step only when you have a sanctioned computation (rule 5).
 4. Read the info findings, such as stale concepts and verifications older than the content.
 5. If you cannot run the script, check the conformance rules of section 11.1 by hand.
 
-The validator needs Python 3.9 or later and PyYAML (`pip install pyyaml`). Use `--json` for structured output and `--strict` to fail on warnings.
+The validator needs Python 3.9 or later and PyYAML. Install dependencies only when separately authorized. Use `--json` for structured output and `--strict` to fail on warnings. This checks OKF conformance, not workspace policy. The [workspace audit](../audit-knowledge-notes/SKILL.md) separately checks paths, index coverage, instruction size, and the no-log convention. Report the two results separately.
 
 ### 9. Report
 

@@ -256,8 +256,9 @@ once at generation time and serialized into the file.
 
 ## Agent skills
 
-The [`skills/`](skills/) directory holds two [Agent Skills](https://agentskills.io)
-that teach coding agents to work with OKF:
+The upstream project provides two core [Agent Skills](https://agentskills.io)
+in [`skills/`](skills/) that teach coding agents to work with OKF. This OMP fork
+retains them and adds four more, described in [OMP fork: installation and editing](#omp-fork-installation-and-editing):
 
 - [`okf-generate`](skills/okf-generate/SKILL.md) writes, updates, or migrates an OKF
   bundle from sources that the agent can read, and validates the result with
@@ -277,6 +278,60 @@ Install the skills as a plugin in Claude Code, Codex, or Antigravity:
 A tool without plugin support can load a skill from its skills directory. Copy
 a folder from `skills/` to `~/.agents/skills/` for the Codex IDE extension, or
 to `~/.gemini/config/skills/` for the Antigravity app and IDE.
+
+## OMP fork: installation and editing
+
+This is an actively maintained Apache-2.0 OMP adaptation of Open Knowledge
+Format, packaged as `omp-knowledge`. The upstream specification, reference
+agent, examples, and installation instructions above remain available; they
+are separate from this local OMP workflow.
+
+With OMP installed, link this checkout using its absolute path in place of
+`<path>`:
+
+```sh
+omp plugin link <path>
+```
+
+Edit the skills and prompts in the linked checkout, not loose copies in an
+agent profile or a separate global-assets repository. From the checkout, run
+the scoped Python and Node checks:
+
+```sh
+cd <path>
+npm test
+```
+
+The package declares six skills:
+
+| Skill | Purpose |
+| --- | --- |
+| [`okf-consume`](skills/okf-consume/SKILL.md) | Answer read-only local OKF questions with provenance, trust, freshness, and attestation. |
+| [`okf-generate`](skills/okf-generate/SKILL.md) | Create, update, migrate, repair, or validate requested local OKF bundles. |
+| [`audit-knowledge-notes`](skills/audit-knowledge-notes/SKILL.md) | Audit OKF navigation, paths, instruction files, and workspace policy. |
+| [`recall-past-work`](skills/recall-past-work/SKILL.md) | Recall local knowledge first, then available OMP session or archive evidence. |
+| [`distill-session-lessons`](skills/distill-session-lessons/SKILL.md) | Turn explicitly requested finished work into sourced local lessons. |
+| [`promote-proven-lessons`](skills/promote-proven-lessons/SKILL.md) | Promote lessons only after a scoped evaluation improves on a baseline. |
+
+[`commands/`](commands/) contains nine Markdown entry prompts: the six matching
+prompts ([consume](commands/okf-consume.md),
+[generate](commands/okf-generate.md),
+[audit](commands/audit-knowledge-notes.md),
+[recall](commands/recall-past-work.md),
+[distill](commands/distill-session-lessons.md), and
+[promote](commands/promote-proven-lessons.md)), plus
+[`write-knowledge-notes`](commands/write-knowledge-notes.md),
+[`save-and-recall-memory`](commands/save-and-recall-memory.md), and
+[`save-and-resume-session`](commands/save-and-resume-session.md). These are
+maintained prompt files. Local OMP 19.8.10 RPC discovery returned all nine as
+file slash commands with no missing entries. The rendered task-agent prompt
+also included the read-only knowledge-reviewer.
+
+The OMP skills use readable local sources and available native OMP tools on
+explicit request. This adaptation adds no MCP server, automatic capture,
+background memory, provider calls, or remote-memory writes. Preserve upstream
+content and provenance when editing; keep workspace-specific instructions and
+knowledge notes outside this fork rather than adding `AGENTS.md` or `okf/`.
 
 ## Tests
 

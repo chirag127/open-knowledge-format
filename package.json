@@ -1,0 +1,12 @@
+{
+  "name": "omp-knowledge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OMP knowledge skills for local OKF reading, authoring, recall, auditing, and evidence-based lessons.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/chirag127/open-knowledge-format.git",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": { "test": "python -m pytest -q tests/test_skills.py tests/test_index_containment.py && node --test tests/audit-containment.test.mjs" },
+  "omp": { "skills": ["skills"] }
+}

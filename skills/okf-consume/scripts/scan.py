@@ -117,10 +117,12 @@ def as_tags(value: Any) -> list[str]:
 
 class Bundle:
     def __init__(self, root: Path) -> None:
-        self.root = root
+        self.root = root.resolve()
         self.metadata: dict = {}
-        index = root / "index.md"
-        if index.is_file():
+        index = self.root / "index.md"
+        if not self.inside(index.resolve()):
+            print("scan.py: index.md resolves outside the bundle root; metadata unavailable", file=sys.stderr)
+        elif index.is_file():
             meta, _ = read_frontmatter(index)
             self.metadata = meta
         version = self.metadata.get("okf_version")

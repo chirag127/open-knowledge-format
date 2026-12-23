@@ -221,7 +221,7 @@ def version_tuple(value: Any) -> tuple[int, ...] | None:
 
 class Checker:
     def __init__(self, bundle: Path, now: datetime) -> None:
-        self.bundle = bundle
+        self.bundle = bundle.resolve()
         self.now = now
         self.findings: list[Finding] = []
         self.files_checked = 0
@@ -233,6 +233,9 @@ class Checker:
 
     def read_okf_version(self) -> Any:
         root_index = self.bundle / "index.md"
+        if not self.inside(root_index.resolve()):
+            self.error(root_index, None, "E008", "index.md resolves outside the bundle root (section 3.2)")
+            return None
         if not root_index.is_file():
             return None
         state, meta, _, _ = split_frontmatter(root_index.read_text(encoding="utf-8").lstrip(BOM))

@@ -1,6 +1,6 @@
 # OKF v0.3 frontmatter fields
 
-This file lists every frontmatter field that OKF v0.3 defines. Section numbers refer to [`SPEC.md`](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md). A producer can add other keys at any level. Name them `x-<producer>-<name>`, because future versions will not define keys that start with `x-`. A consumer keeps unknown keys and does not reject them (section 4.1).
+This file lists every frontmatter field that OKF v0.3 defines. Section numbers refer to the bundled [SPEC.md](../../../SPEC.md). A producer can add other keys at any level. Name them `x-<producer>-<name>`, because future versions will not define keys that start with `x-`. A consumer keeps unknown keys and does not reject them (section 4.1).
 
 ## Syntax (section 4)
 

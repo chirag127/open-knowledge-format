@@ -1,6 +1,6 @@
 # Write an attested computation
 
-This file gives the steps that the `okf-generate` skill follows when it writes an Attested Computation (SPEC.md section 10). Write one only when you have a sanctioned computation from an approved source. Never write the computation yourself.
+This file gives the steps that the `okf-generate` skill follows when it writes an Attested Computation ([SPEC.md](../../../SPEC.md) section 10). Write one only when you have a sanctioned computation from an approved source. Never write the computation yourself. Local-only execution limits do not relax the attestation gate: when a required executor, attester, or resource is unavailable, report that limitation instead of inventing a substitute or calling a cloud service.
 
 1. Write the computation as its own concept with `type: Attested Computation`, usually in `computations/`.
 2. Set `runtime`, which the specification requires for this type, for example `bigquery`, `postgres`, `dbt`, or `python`.

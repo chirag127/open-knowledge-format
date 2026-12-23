@@ -96,7 +96,7 @@ sources:
 [^<sanctioned-source>]: <Title>
 ````
 
-For a working executor and attester, see `bundles/acme_retail/skills/run-on-bq.md` and `bundles/acme_retail/attesters/sql_equality.py` in the OKF repository. An attester returns a mapping with `ok` and an optional `reason`.
+For upstream executor and attester examples, see [run-on-bq.md](../../../bundles/acme_retail/skills/run-on-bq.md) and [sql_equality.py](../../../bundles/acme_retail/attesters/sql_equality.py). An attester returns a mapping with `ok` and an optional `reason`. These examples are preserved reference material, not authorization for this local plugin to contact BigQuery or any provider.
 
 ## Deprecated concept
 
@@ -162,9 +162,12 @@ An `index.md` below the bundle root has no frontmatter.
 * [Orders](orders.md) - One row per completed customer order.
 ````
 
-## Log
+## Optional upstream log (reference only)
 
-A `log.md` has no frontmatter.
+Upstream OKF permits an optional `log.md` with no frontmatter. The example
+below documents that interoperable format; it is not a workspace-authoring
+template. This plugin never creates or appends to a log. Edit the owning
+concept in place and keep its index current instead.
 
 ````markdown
 # Bundle history
